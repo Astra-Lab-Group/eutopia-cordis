@@ -1,0 +1,20 @@
+# Bilingual-pair consistency record for README.md.
+# Keyed by heading POSITION (1-based ordinals), because a translated
+# heading does not share a slug. The trailing comment names the English
+# section, for a reader. Re-record with:
+#   python3 scripts/verify-pairing.py --write
+/1:  # eutopia-cordis
+  en: 20ba75844609aa4c
+  zh: dd7e08b22d47e52e
+/2/2:  # eutopia-cordis › What it provides
+  en: 3cf9927039639d96
+  zh: 6eb309453b60493b
+/3/3:  # eutopia-cordis › Documentation
+  en: 4572c6a02d40039b
+  zh: a5a5284662c1c812
+/4/4:  # eutopia-cordis › Status
+  en: cc378703812a46dd
+  zh: 79340afce9d9c59b
+/5/5:  # eutopia-cordis › Licence
+  en: 6464aa6eabfaad20
+  zh: dcf5f9b96b26c656

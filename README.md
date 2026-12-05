@@ -1,0 +1,40 @@
+# eutopia-cordis
+
+English | [中文](README.zh.md)
+
+> The composition kernel: contexts, revertible effects, reactive dependencies.
+
+`eutopia-cordis` provides the dynamic-composition semantics that Eutopia and its
+plugins are assembled on. It prescribes no application domain: its subject is the
+semantics itself.
+
+## What it provides
+
+Three mechanisms, each with a guarantee that holds locally to one component and
+composes across a system:
+
+| Mechanism | Guarantee |
+|:--|:--|
+| Revertible effects | A component's modifications to the context can be completely undone when it is removed |
+| Reactive dependencies | A component activates when what it declares becomes available, and deactivates when it is withdrawn |
+| A single context | Every effect and every dependency read passes through one structure, so neither escapes tracking |
+
+The argument for these mechanisms, and what each costs, is in
+[Design rationale](docs/design-rationale.md). The contract an implementation is held
+to is in [Composition](docs/composition.md).
+
+## Documentation
+
+| Document | Type | Answers |
+|:--|:--|:--|
+| [Composition](docs/composition.md) | reference | the context type, the effect primitive, dependency resolution, component lifecycle |
+| [Design rationale](docs/design-rationale.md) | explanation | why each rule is what it is, and what it costs |
+
+## Status
+
+Design. There is no implementation yet; the two documents are the deliverable until
+the first release. The rules they state are the acceptance criteria for that release.
+
+## Licence
+
+AGPL-3.0-or-later. See [LICENSE](LICENSE).

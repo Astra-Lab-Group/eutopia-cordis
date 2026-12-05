@@ -1,0 +1,38 @@
+# Bilingual-pair consistency record for composition.md.
+# Keyed by heading POSITION (1-based ordinals), because a translated
+# heading does not share a slug. The trailing comment names the English
+# section, for a reader. Re-record with:
+#   python3 scripts/verify-pairing.py --write
+/1:  # Composition
+  en: b9a4f9dc9ac3c68f
+  zh: 327244848a4963ed
+/2/2:  # Composition › Scope
+  en: 8d8775bc9e41343c
+  zh: 5d6f63a622d26283
+/3/3:  # Composition › Terms
+  en: ea21236adf153f4d
+  zh: a634bf044e216fc4
+/4/4:  # Composition › Context
+  en: 82c7e0dfae67b257
+  zh: 2c8e75c496723bc7
+/5/5:  # Composition › Effects
+  en: 52a0a4b3a23e0808
+  zh: 23ac633fc92ad749
+/6/6:  # Composition › Dependencies
+  en: 663a55f064829e98
+  zh: 502ce37341bff5a9
+/7/7:  # Composition › Components
+  en: 83bb7a2f2f3d06d4
+  zh: 9ce8c9171fd464d7
+/8/8:  # Composition › Lifecycle
+  en: 9b32d2bd04096f14
+  zh: 35c62701a15d0959
+/9/9:  # Composition › Notification
+  en: 2880d6c29ed6aaa9
+  zh: 799cbecf05c20a83
+/10/10:  # Composition › Recovery semantics
+  en: fccfa868abad5867
+  zh: b4462383b1a07e02
+/11/11:  # Composition › Invariants
+  en: 39fb93e75f3b8028
+  zh: 702aff9cd56bb19b
