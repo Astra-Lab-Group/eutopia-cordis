@@ -32,20 +32,23 @@ implementation that mutates a shared table cannot pass.
 ```scheme
 (test-group "an effect reverts"
   (let* ((ctx (root-context))
-         (before (ctx-snapshot ctx)))
-    (ctx-effect ctx
-                (lambda ()
-                  (ctx-provide ctx 'x 1)
-                  (lambda () (ctx-withdraw ctx 'x)))
-                "provide-x")
+         (before (observable ctx))
+         (revert (ctx-effect ctx
+                             (lambda ()
+                               (ctx-provide ctx 'x 1))
+                             "provide-x")))
     (test-assert "key is present while loaded" (ctx-ref ctx 'x))
-    (ctx-unload! ctx)
-    (test-equal "table restored" before (ctx-snapshot ctx))))
+    (revert)
+    (test-equal "table restored" before (observable ctx))))
 ```
 
-`ctx-snapshot` returns the observable table — the dependency keys and their values — not
-the internal representation. **The assertion is observational equivalence**, not byte
-equality: an internal counter that moved is not a failure.
+`ctx-provide` returns the revert function that withdraws the binding; `ctx-effect` returns
+the one that reverts the whole effect. **There is no separate withdraw or unload
+operation** — both are the revert of the effect that performed the change.
+
+`observable` is a test helper, not part of the contract. It reads the dependency keys and
+their values. **The assertion is observational equivalence**, not byte equality: an
+internal counter that moved is not a failure.
 
 ## Testing lifecycle
 
@@ -53,16 +56,17 @@ equality: an internal counter that moved is not a failure.
 (test-group "a dependent unloads before its provider"
   (let* ((ctx (root-context))
          (order '()))
-    (ctx-use ctx counter-component '())
-    (ctx-use ctx reporter-component '())
-    (ctx-on-unload ctx 'counter (lambda () (set! order (cons 'counter order))))
-    (ctx-on-unload ctx 'reporter (lambda () (set! order (cons 'reporter order))))
-    (ctx-unload! ctx)
-    (test-equal "reporter first" '(counter reporter) order)))
+    (let ((stop-counter (ctx-use ctx counter-component '()))
+          (stop-reporter (ctx-use ctx reporter-component '())))
+      (ctx-on-unload ctx 'counter (lambda () (set! order (cons 'counter order))))
+      (ctx-on-unload ctx 'reporter (lambda () (set! order (cons 'reporter order))))
+      (stop-counter)
+      (test-equal "reporter first" '(counter reporter) order))))
 ```
 
-`ctx-on-unload` registers a callback run just before a component's inverses, used only by
-tests. The expected order is reporter before counter: the dependent stops before the
+`ctx-on-unload` is a test-only observation hook: it registers a callback run just before a
+component's inverses. It is not part of the contract an implementation must expose to
+users. The expected order is reporter before counter: the dependent stops before the
 provider stops providing.
 
 ## Testing classification
@@ -78,26 +82,31 @@ provider stops providing.
     (test-equal "both classified" '(b a) (sort seen symbol<?))))
 ```
 
-`ctx-on-classify` observes classification, it does not perform it. **A component missed by
+`ctx-on-classify` is a test-only observation hook. It observes classification, it does not
+perform it. **A component missed by
 classification is invisible in behavior** — it simply never activates — so this assertion
 is the only way to catch it.
 
 ## Testing commutation
 
+Two effects writing distinct keys of one context must produce the same result in either
+order. Write both orders and compare what an observer can see:
+
 ```scheme
+(define (write-both order)
+  (let ((ctx (root-context)))
+    (for-each (lambda (k) (ctx-provide ctx k k))
+              order)
+    (observable ctx)))
+
 (test-group "writes to distinct keys commute"
-  (let* ((ctx (root-context))
-         (a (derive ctx))
-         (b (derive ctx)))
-    (ctx-provide a 'x 1)
-    (ctx-provide b 'y 2)
-    (test-equal "same table either way"
-      (ctx-snapshot (merge a b))
-      (ctx-snapshot (merge b a)))))
+  (test-equal "same observable state"
+    (write-both '(x y))
+    (write-both '(y x))))
 ```
 
-This test fails on an implementation that mutates a shared table, because both derives
-would have written into the same structure.
+This fails on an implementation that mutates a shared table: the second write interferes
+with the first, so the two orders leave different structures behind.
 
 ## Testing refusal
 

@@ -30,18 +30,20 @@
 ```scheme
 (test-group "an effect reverts"
   (let* ((ctx (root-context))
-         (before (ctx-snapshot ctx)))
-    (ctx-effect ctx
-                (lambda ()
-                  (ctx-provide ctx 'x 1)
-                  (lambda () (ctx-withdraw ctx 'x)))
-                "provide-x")
+         (before (observable ctx))
+         (revert (ctx-effect ctx
+                             (lambda ()
+                               (ctx-provide ctx 'x 1))
+                             "provide-x")))
     (test-assert "key is present while loaded" (ctx-ref ctx 'x))
-    (ctx-unload! ctx)
-    (test-equal "table restored" before (ctx-snapshot ctx))))
+    (revert)
+    (test-equal "table restored" before (observable ctx))))
 ```
 
-`ctx-snapshot` 返回可观测的表——依赖键及其值——不是内部表示。**断言的是观测等价**，
+`ctx-provide` 返回撤销该绑定的函数；`ctx-effect` 返回撤销整个效应的函数。**不存在单独的
+withdraw 或 unload 操作**——两者都是执行那次改动的效应的逆。
+
+`observable` 是测试辅助函数，不属于契约。它读取依赖键及其值。**断言的是观测等价**，
 不是逐字节相等：一个移动了的内部计数器不是失败。
 
 ## 测试生命周期
@@ -50,15 +52,16 @@
 (test-group "a dependent unloads before its provider"
   (let* ((ctx (root-context))
          (order '()))
-    (ctx-use ctx counter-component '())
-    (ctx-use ctx reporter-component '())
-    (ctx-on-unload ctx 'counter (lambda () (set! order (cons 'counter order))))
-    (ctx-on-unload ctx 'reporter (lambda () (set! order (cons 'reporter order))))
-    (ctx-unload! ctx)
-    (test-equal "reporter first" '(counter reporter) order)))
+    (let ((stop-counter (ctx-use ctx counter-component '()))
+          (stop-reporter (ctx-use ctx reporter-component '())))
+      (ctx-on-unload ctx 'counter (lambda () (set! order (cons 'counter order))))
+      (ctx-on-unload ctx 'reporter (lambda () (set! order (cons 'reporter order))))
+      (stop-counter)
+      (test-equal "reporter first" '(counter reporter) order))))
 ```
 
-`ctx-on-unload` 登记一个在组件逆函数之前运行的回调，仅供测试使用。期望的顺序是 reporter
+`ctx-on-unload` 是仅供测试的观察钩子：它登记一个在组件逆函数之前运行的回调。它不属于
+实现必须向用户暴露的契约。期望的顺序是 reporter
 在 counter 之前：依赖者在提供者停止提供之前先停止。
 
 ## 测试分类
@@ -74,24 +77,28 @@
     (test-equal "both classified" '(b a) (sort seen symbol<?))))
 ```
 
-`ctx-on-classify` 观察分类，它不执行分类。**一个被分类遗漏的组件在行为上看不出来**——
+`ctx-on-classify` 是仅供测试的观察钩子。它观察分类，不执行分类。**一个被分类遗漏的组件在行为上看不出来**——
 它只是永远不激活——所以这条断言是抓住它的唯一方式。
 
 ## 测试交换律
 
+对同一个上下文的两个不同键的两次写入，以任一顺序必须得到相同结果。写下两种顺序，比较
+观察者能看到的东西：
+
 ```scheme
+(define (write-both order)
+  (let ((ctx (root-context)))
+    (for-each (lambda (k) (ctx-provide ctx k k))
+              order)
+    (observable ctx)))
+
 (test-group "writes to distinct keys commute"
-  (let* ((ctx (root-context))
-         (a (derive ctx))
-         (b (derive ctx)))
-    (ctx-provide a 'x 1)
-    (ctx-provide b 'y 2)
-    (test-equal "same table either way"
-      (ctx-snapshot (merge a b))
-      (ctx-snapshot (merge b a)))))
+  (test-equal "same observable state"
+    (write-both '(x y))
+    (write-both '(y x))))
 ```
 
-这条测试在一个修改共享表的实现上失败，因为两个派生会写进同一个结构。
+这条测试在一个修改共享表的实现上失败：第二次写入干扰了第一次，两种顺序留下不同的结构。
 
 ## 测试拒绝
 
