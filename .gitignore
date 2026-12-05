@@ -1,0 +1,13 @@
+# Local identity — never committed
+AGENTS.local.md
+
+# Editor and OS noise
+.idea/
+.vscode/
+*.swp
+*~
+.DS_Store
+
+# Python cache from the pairing check
+__pycache__/
+*.pyc
