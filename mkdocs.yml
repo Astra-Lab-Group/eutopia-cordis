@@ -1,13 +1,24 @@
 site_name: eutopia-cordis
-site_description: The composition kernel — contexts, revertible effects, reactive dependencies
+site_description: The composition kernel for Eutopia — revertible effects, reactive dependencies
+site_url: https://astra-lab-group.github.io/eutopia-cordis/
 docs_dir: docs
 
 theme:
   name: material
+  language: en
   features:
     - navigation.sections
     - navigation.top
     - content.code.copy
+  palette:
+    - scheme: default
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
 
 markdown_extensions:
   - admonition
@@ -22,13 +33,28 @@ markdown_extensions:
   - toc:
       permalink: true
 
+# Both languages are published. The pairing gate keeps them in step; the site
+# shows what the gate proved. A switcher links to the other language's page
+# rather than to a file the build would drop.
+exclude_docs: |
+  *.i18n.yaml
+
+strict: true
+
 nav:
-  - Home: index.md
+  - Home:
+      - English: index.md
+      - 中文: index.zh.md
   - Reference:
       - Composition: reference/composition.md
+      - Composition (中文): reference/composition.zh.md
       - Concurrency: reference/concurrency.md
+      - Concurrency (中文): reference/concurrency.zh.md
   - How-to guides:
       - Authoring a component: howto/authoring.md
+      - Authoring (中文): howto/authoring.zh.md
       - Testing: howto/testing.md
+      - Testing (中文): howto/testing.zh.md
   - Explanation:
       - Design rationale: explanation/design-rationale.md
+      - Design rationale (中文): explanation/design-rationale.zh.md

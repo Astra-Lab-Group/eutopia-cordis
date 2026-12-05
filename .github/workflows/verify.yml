@@ -1,0 +1,78 @@
+name: verify
+
+# The gate for this repository is about the documents, not code: the pairing record must
+# match both sides of every bilingual pair, and the site must build in strict mode so a
+# link that resolves nowhere fails here rather than publishing a broken page.
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pairing:
+    name: pairing
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Every bilingual pair is in sync
+        run: python3 scripts/verify-pairing.py
+
+  site:
+    name: site
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install the site toolchain
+        run: pip install --disable-pip-version-check mkdocs mkdocs-material pymdown-extensions
+
+      - name: Build in strict mode
+        run: mkdocs build --clean --strict
+
+      - name: Both languages are published
+        run: |
+          test -f site/index.html
+          test -f site/index.zh/index.html
+          for d in reference howto explanation; do
+            test -n "$(find "site/$d" -name index.html | head -1)" || {
+              echo "no page built under site/$d"; exit 1; }
+          done
+
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/master'
+        with:
+          path: site
+
+  deploy:
+    name: deploy
+    if: github.ref == 'refs/heads/master'
+    needs: site
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
