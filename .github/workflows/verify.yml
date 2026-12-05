@@ -1,8 +1,12 @@
 name: verify
 
-# The gate for this repository is about the documents, not code: the pairing record must
-# match both sides of every bilingual pair, and the site must build in strict mode so a
-# link that resolves nowhere fails here rather than publishing a broken page.
+# Two platforms run this file, and they take different routes into the same environment:
+#
+#   GitHub  — ubuntu-latest starts the executor image; the job runs inside it.
+#   Forgejo — the runner already runs the executor image, and `runs-on` selects its label.
+#
+# Nothing here calls apt, pip or npm. A missing tool is added to `guix.scm`, which is the
+# same file a contributor uses, and everything runs through `make`.
 
 on:
   pull_request:
@@ -20,45 +24,43 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  pairing:
-    name: pairing
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
+  check:
+    name: check
+    runs-on: ${{ matrix.runner }}
+    container: ${{ matrix.container }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            container: ghcr.io/zhen-linhuo/reproducible-executors/executor-guixsd:latest
+          - runner: reproducible-guixsd
+            container: ""
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Every bilingual pair is in sync
-        run: python3 scripts/verify-pairing.py
+      - name: Bilingual pairing, and the six invariants
+        run: guix shell -D -f guix.scm -- make check
 
   site:
     name: site
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+    runs-on: ${{ matrix.runner }}
+    container: ${{ matrix.container }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            container: ghcr.io/zhen-linhuo/reproducible-executors/executor-guixsd:latest
+          - runner: reproducible-guixsd
+            container: ""
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Install the site toolchain
-        run: pip install --disable-pip-version-check mkdocs mkdocs-material pymdown-extensions
-
       - name: Build in strict mode
-        run: mkdocs build --clean --strict
-
-      - name: Both languages are published
-        run: |
-          test -f site/index.html
-          test -f site/index.zh/index.html
-          for d in reference howto explanation; do
-            test -n "$(find "site/$d" -name index.html | head -1)" || {
-              echo "no page built under site/$d"; exit 1; }
-          done
+        run: guix shell -D -f guix.scm -- make site
 
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/master'
@@ -70,6 +72,7 @@ jobs:
     if: github.ref == 'refs/heads/master'
     needs: site
     runs-on: ubuntu-latest
+    container: ghcr.io/zhen-linhuo/reproducible-executors/executor-guixsd:latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
