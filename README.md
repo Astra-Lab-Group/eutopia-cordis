@@ -4,6 +4,11 @@ English | [中文](README.zh.md)
 
 > The composition kernel: contexts, revertible effects, reactive dependencies.
 
+[![Licence](https://badgen.net/github/license/Astra-Lab-Group/eutopia-cordis)](LICENSE)
+[![Stars](https://badgen.net/github/stars/Astra-Lab-Group/eutopia-cordis)](https://github.com/Astra-Lab-Group/eutopia-cordis)
+[![Last commit](https://badgen.net/github/last-commit/Astra-Lab-Group/eutopia-cordis)](https://github.com/Astra-Lab-Group/eutopia-cordis)
+[![Docs](https://img.shields.io/badge/docs-astra--lab--group.github.io-blue)](https://astra-lab-group.github.io/eutopia-cordis/)
+
 `eutopia-cordis` provides the dynamic-composition semantics that Eutopia and its
 plugins are assembled on. It prescribes no application domain: its subject is the
 semantics itself.

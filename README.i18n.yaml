@@ -4,8 +4,8 @@
 # section, for a reader. Re-record with:
 #   python3 scripts/verify-pairing.py --write
 /1:  # eutopia-cordis
-  en: 20ba75844609aa4c
-  zh: dd7e08b22d47e52e
+  en: 132958508e19bf61
+  zh: e319ee778121a450
 /2/2:  # eutopia-cordis › What it provides
   en: c47560bef73e440e
   zh: 38f4ce010f0e6354

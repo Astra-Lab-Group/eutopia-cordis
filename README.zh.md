@@ -4,6 +4,11 @@
 
 > 组合内核：上下文、可逆效应、反应式依赖。
 
+[![许可证](https://badgen.net/github/license/Astra-Lab-Group/eutopia-cordis)](LICENSE)
+[![Stars](https://badgen.net/github/stars/Astra-Lab-Group/eutopia-cordis)](https://github.com/Astra-Lab-Group/eutopia-cordis)
+[![最近提交](https://badgen.net/github/last-commit/Astra-Lab-Group/eutopia-cordis)](https://github.com/Astra-Lab-Group/eutopia-cordis)
+[![文档](https://img.shields.io/badge/docs-astra--lab--group.github.io-blue)](https://astra-lab-group.github.io/eutopia-cordis/)
+
 `eutopia-cordis` 提供 Eutopia 及其插件据以装配的动态组合语义。它不规定任何应用
 领域：它的主题就是这些语义本身。
 

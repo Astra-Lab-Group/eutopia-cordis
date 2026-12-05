@@ -11,3 +11,6 @@ AGENTS.local.md
 # Python cache from the pairing check
 __pycache__/
 *.pyc
+
+# mkdocs build output
+/site
