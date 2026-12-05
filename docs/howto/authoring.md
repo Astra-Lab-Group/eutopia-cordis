@@ -7,8 +7,10 @@ declared, and what the loaded lifecycle expects of you.
 
 ## Scope
 
-This is a how-to. It assumes the contract in [Composition](composition.md) has been
-read. It does not restate that contract and does not cover the loader's internals.
+This is a how-to for one component: its module shape, effect body, dependency declaration
+and lifecycle obligations. The loader's file layout belongs to the loader's documentation;
+concurrency inside a body is in [Concurrency](../reference/concurrency.md); testing a
+component is in [Testing](testing.md).
 
 ## The shape of a component
 
@@ -213,10 +215,3 @@ A component that provides a counter and one that consumes it.
 
 Loading both, `reporter` waits until `counter` provides `counter`. Unloading `counter`
 first unloads `reporter`, which stops its timer, and only then withdraws the binding.
-
-## What this document does not decide
-
-- The loader's file layout and how a component's `name` resolves to a module: see the
-  loader's own documentation.
-- Concurrency inside a body: see [Concurrency](concurrency.md).
-- How to test a component: see [Testing](testing.md).

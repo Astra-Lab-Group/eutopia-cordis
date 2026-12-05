@@ -4,7 +4,7 @@ English | [中文](design-rationale.zh.md)
 
 Why `eutopia-cordis` is constructed the way it is. This document states the basis for
 each rule and the cost the rule carries; the rules themselves are in
-[Composition](composition.md).
+[Composition](../reference/composition.md).
 
 ## Scope
 
@@ -63,9 +63,8 @@ than "do something and give me an undo". Writing an effect is more verbose than 
 callback, and requires the author to think in context transformations rather than in
 tasks.
 
-**This cost is accepted**, because refusing it means refusing the conclusion that the
-effects of distinct components interleave without disturbing one another — and that
-conclusion is why this kernel exists.
+The conclusion it buys is the one this kernel exists for: the effects of distinct
+components interleave without disturbing one another.
 
 ## Recovery reaches observational equivalence, and the model says so
 
@@ -80,9 +79,8 @@ initial state to any observer**. An observer is given the context's dependencies
 operations available at each key; two states are equivalent when no test built from those
 operations distinguishes them.
 
-**This is the project's most important self-knowledge**: the mechanism is complete in
-principle and necessarily residues in practice. The residue is not a defect; it is a
-property of this class of mechanism. Recognising it means:
+**The mechanism is complete in principle and necessarily leaves residue in practice.** The
+residue takes three forms in the contract:
 
 - No claim of exact recovery is made to make a test pass
 - Tests assert **observational indistinguishability**, not byte equality
@@ -111,9 +109,8 @@ cost is that each change takes time proportional to the component count.
 instance's component count is in the tens and changes concentrate at load time, so the
 cost is negligible; an instance with hundreds of components would make it non-negligible.
 
-**This cost is accepted**, because between "a classification might be missed" and "cost
-grows with scale", the former is a class of failure no test can find and the latter is a
-problem that can be measured and deferred.
+Between "a classification might be missed" and "cost grows with scale", the former is a
+class of failure no test finds; the latter is measurable and can be deferred.
 
 ## Change is decided by provider identity, not by value
 
@@ -147,8 +144,7 @@ an effect on the parent**:
 - Inverse: sets the child's target to absent, triggering its unload
 
 One property then requires no extra mechanism: **unloading a parent unloads all its
-children**. The cascade is not a separately implemented rule but a direct consequence of
-instantiation being a revertible effect.
+children**. The cascade follows from instantiation being a revertible effect.
 
 **Why this matters.** Without it, "the parent unloaded but the child is still running" is
 a case that must be handled explicitly, and every such rule is a branch that can be
@@ -195,10 +191,10 @@ module-level variable. Sharing a counter, a connection pool or a cache becomes i
 a key must be named and its dependents declared. Each component instance additionally
 carries one record and one derived context.
 
-**This cost is accepted**, because the alternative — letting components hold shared
-mutable state directly — opens an unguarded gap in the revert guarantee, and once such a
-gap exists recovery is no longer structural. A derived context shares its parent's table,
-so the overhead is one thin wrapper, not a full copy.
+The alternative — components holding shared mutable state directly — opens an unguarded gap
+in the revert guarantee, and once such a gap exists recovery is no longer structural. A
+derived context shares its parent's table, so the overhead is one thin wrapper, not a full
+copy.
 
 ## Dependency reads are checked at expansion time
 

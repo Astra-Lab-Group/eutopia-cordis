@@ -20,18 +20,21 @@ composes across a system:
 | A single context | Every effect and every dependency read passes through one structure, so neither escapes tracking |
 
 The argument for these mechanisms, and what each costs, is in
-[Design rationale](docs/design-rationale.md). The contract an implementation is held
-to is in [Composition](docs/composition.md).
+[Design rationale](docs/explanation/design-rationale.md). The contract an implementation is held
+to is in [Composition](docs/reference/composition.md).
 
 ## Documentation
 
+Organised by type: `reference/` states what the component is, `howto/` states tasks,
+`explanation/` states why.
+
 | Document | Type | Answers |
 |:--|:--|:--|
-| [Composition](docs/composition.md) | reference | the context type, the effect primitive, dependency resolution, component lifecycle |
-| [Concurrency](docs/concurrency.md) | reference | what may run concurrently, context ownership, where blocking is permitted |
-| [Authoring](docs/authoring.md) | how-to | write a component: module shape, effect body, dependency declaration |
-| [Testing](docs/testing.md) | how-to | the assertions the contract requires and the failures a suite must reproduce |
-| [Design rationale](docs/design-rationale.md) | explanation | why each rule is what it is, and what it costs |
+| [Composition](docs/reference/composition.md) | reference | the context type, the effect primitive, dependency resolution, component lifecycle |
+| [Concurrency](docs/reference/concurrency.md) | reference | what may run concurrently, context ownership, where blocking is permitted |
+| [Authoring](docs/howto/authoring.md) | how-to | write a component: module shape, effect body, dependency declaration |
+| [Testing](docs/howto/testing.md) | how-to | the assertions the contract requires and the failures a suite must reproduce |
+| [Design rationale](docs/explanation/design-rationale.md) | explanation | why each rule is what it is, and what it costs |
 
 ## Status
 

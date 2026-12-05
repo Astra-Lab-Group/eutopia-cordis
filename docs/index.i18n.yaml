@@ -1,0 +1,14 @@
+# Bilingual-pair consistency record for index.md.
+# Keyed by heading POSITION (1-based ordinals), because a translated
+# heading does not share a slug. The trailing comment names the English
+# section, for a reader. Re-record with:
+#   python3 scripts/verify-pairing.py --write
+/1:  # eutopia-cordis
+  en: 5e16162df570b8af
+  zh: 322eb28a8f3da80d
+/2/2:  # eutopia-cordis › Start here
+  en: 425b82320f8d33dc
+  zh: fd664cb5867d174b
+/3/3:  # eutopia-cordis › Structure
+  en: eed4d6ee7f2de98c
+  zh: b8fdd62386ecd703

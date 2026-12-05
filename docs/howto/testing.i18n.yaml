@@ -7,11 +7,11 @@
   en: 768d4b3dd9b84f42
   zh: eff4b7c9711c47a2
 /2/2:  # Testing › Scope
-  en: 920a021a93caed05
-  zh: 018774e751ad923b
+  en: 85af9a60d8bbc352
+  zh: ccd93c610dfc272c
 /3/3:  # Testing › What a suite must prove
-  en: 52871cf2d4a32c07
-  zh: 8a90df1defa8827e
+  en: d75cbb1bcb8fba4b
+  zh: 8425f3701698e6a7
 /4/4:  # Testing › Testing an effect
   en: 4f7e4bf2693adfc0
   zh: 8e84438ed556c845
@@ -30,6 +30,3 @@
 /9/9:  # Testing › The failures a suite must reproduce
   en: 86d27ef9c9c62f56
   zh: b8141606c24b68bf
-/10/10:  # Testing › What this document does not decide
-  en: 2b12f6370aa1754f
-  zh: 60ee1303294dae6f
