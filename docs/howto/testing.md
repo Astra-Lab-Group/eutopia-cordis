@@ -7,13 +7,13 @@ test suite must be able to show.
 
 ## Scope
 
-This is a how-to. It covers the assertions the contract requires, the shapes those
-assertions take, and the failures a suite must be able to reproduce. It does not
-prescribe a test framework.
+This is a how-to for testing an implementation: the assertions each invariant requires,
+the shapes those assertions take, and the failures a suite must reproduce. A test
+framework's choice is the implementer's.
 
 ## What a suite must prove
 
-Six invariants from [Composition](composition.md), each with an assertion:
+Six invariants from [Composition](../reference/composition.md), each with an assertion:
 
 | Invariant | Assertion |
 |:--|:--|
@@ -24,9 +24,8 @@ Six invariants from [Composition](composition.md), each with an assertion:
 | Classification is complete | Every component declaring a changed key is reclassified exactly once |
 | Writes commute | Two writes to distinct keys produce the same table in either order |
 
-**A suite that passes without the sixth is not testing this contract.** It is the one a
-shared-mutable-table implementation fails, and it fails by corrupting memory rather than
-by returning a wrong value.
+**A suite that passes without the sixth is not testing this contract.** It is the one an
+implementation that mutates a shared table cannot pass.
 
 ## Testing an effect
 
@@ -128,10 +127,3 @@ An implementation is not finished until each of these is a passing test:
 | An effect whose inverse runs in registration order | Register two, unload, assert reverse |
 | A missed classification | Provide a key two components declare; assert both are classified |
 | Concurrent writes corrupting the table | Derive twice, write distinct keys in both orders |
-
-## What this document does not decide
-
-- The test framework: any that can express the assertions above.
-- The internal representation inspected by `ctx-snapshot`: it is defined as the
-  observable table, so the representation does not appear in the test.
-- Performance assertions: not part of the contract.

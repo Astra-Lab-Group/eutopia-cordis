@@ -4,8 +4,8 @@
 # section, for a reader. Re-record with:
 #   python3 scripts/verify-pairing.py --write
 /1:  # Design rationale
-  en: 4f12b9da36ae35fc
-  zh: f875638c013d2299
+  en: ec1c0dfaa3be82fb
+  zh: 53699a5849ae18f4
 /2/2:  # Design rationale › Scope
   en: c2f297a1ab367efe
   zh: ae9a8f04ec6f1982
@@ -13,26 +13,26 @@
   en: bb170ae9d6f48ada
   zh: 05cfbb1180d40c68
 /4/4:  # Design rationale › An effect is a pair of functions, not a callback
-  en: e7b758f847bfba7d
-  zh: 7aa71ee8e5a71919
+  en: 764d64d09633ba7e
+  zh: db84254aef101ef5
 /5/5:  # Design rationale › Recovery reaches observational equivalence, and the model says so
-  en: d13ba298ec077e53
-  zh: f1e24fbc8d1d8307
+  en: 088446cbba26d689
+  zh: b788eda0d51f0a6c
 /6/6:  # Design rationale › Dependency resolution walks; that is the contract, not an optimisation
-  en: 8e8c29f8db5d187f
-  zh: a35fe3191f196e48
+  en: 9d2c8f8195b23e58
+  zh: 143008cd07526ee2
 /7/7:  # Design rationale › Change is decided by provider identity, not by value
   en: 3c474db7e853f0ad
   zh: acfd93bded2315b4
 /8/8:  # Design rationale › A component's instantiation is itself an effect
-  en: a26209f5812ada34
-  zh: 8b3398143b3c4da1
+  en: 75a75fd3fe633d3e
+  zh: 5569cae5182d51a1
 /9/9:  # Design rationale › Isolation and interception derive a context rather than modifying one
   en: 39a34b39c27ca688
   zh: 37e5e1d11da45676
 /10/10:  # Design rationale › Effects and dependency reads happen in one context
-  en: 058c4822d7195325
-  zh: d618d69ca95a1b3c
+  en: 8f53258491588da1
+  zh: 483333da9cc9fe5b
 /11/11:  # Design rationale › Dependency reads are checked at expansion time
   en: fbc4176eabec36fd
   zh: 1593b1501946ee02

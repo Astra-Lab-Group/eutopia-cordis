@@ -7,8 +7,8 @@
   en: 03599a1db8928c56
   zh: b62c4e43599330f2
 /2/2:  # Concurrency › Scope
-  en: ec0320131d7bef68
-  zh: 64e6efb2c82af7a7
+  en: 4e1e8fea98b84e71
+  zh: 711d916f4f0c66a5
 /3/3:  # Concurrency › The model
   en: 60874d7311e5963e
   zh: e614a7d39e753942
@@ -27,6 +27,3 @@
 /8/8:  # Concurrency › What a scheduler is not
   en: 22786ac7da90938e
   zh: 0e34a5f49a4e871e
-/9/9:  # Concurrency › What this document does not decide
-  en: c09fbc3b9ae31f09
-  zh: 9da92b6fd46b848d

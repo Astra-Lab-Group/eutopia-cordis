@@ -3,7 +3,7 @@
 [English](composition.md) | 中文
 
 `eutopia-cordis` 的契约：上下文是什么，效应如何登记与撤销，依赖如何解析，组件的
-生命周期由什么驱动。本文是实现的判据；它的依据在[设计理由](design-rationale.md)。
+生命周期由什么驱动。本文是实现的判据；它的依据在[设计理由](../explanation/design-rationale.zh.md)。
 
 本组件不假定任何应用领域。它提供的是动态组合的语义，供 `eutopia` 及其插件使用。
 

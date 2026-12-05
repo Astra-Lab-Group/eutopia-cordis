@@ -7,9 +7,9 @@ author must do to stay inside that guarantee.
 
 ## Scope
 
-This document fixes the concurrency model: the execution model, the ownership rule for a
-context, and where blocking is permitted. It does not prescribe a scheduler
-implementation.
+This document fixes the concurrency model down to two rules: the execution model, and the
+ownership rule for a context. Where blocking is permitted follows from those two. A
+scheduler's implementation is not its subject.
 
 ## The model
 
@@ -94,10 +94,3 @@ component that wants one starts it and owns it, and its inverse stops it.
 
 This keeps the kernel's semantics independent of any particular concurrency library: the
 same contract holds whether the host runs one thread or many.
-
-## What this document does not decide
-
-- Whether a component uses threads, fibers or an event loop internally: its own choice.
-- The thread pool's size, where a component uses one.
-- How the loader parallelises independent activations: it does not; loading is
-  single-stream.
