@@ -61,6 +61,16 @@ parent, and discarding a derived context runs no inverse.
 **A derived context's lifetime is shorter than its parent's.** A derived context is
 collected by its parent's accumulator; no derived context outlives its parent.
 
+**Writing a context is a derived write, never a shared mutation.** A write produces a
+derived context carrying the change; it does not modify a structure another execution
+stream may be reading. Two writes to one parent therefore commute — each derives its own
+child, and merging two children is order-independent for distinct keys.
+
+This is a requirement on the representation, not an implementation convenience. A shared
+mutable table makes two writes to different keys interfere, and interference is precisely
+what removes the guarantee that the effects of distinct components interleave without
+disturbing one another.
+
 ## Effects
 
 An effect is:
@@ -259,7 +269,7 @@ observer able to build a test that distinguishes before from after.
 
 ## Invariants
 
-Five, holding at every moment. They are the implementation's criterion and the assertions
+Six, holding at every moment. They are the implementation's criterion and the assertions
 tests are written from.
 
 1. **No effect lacks an inverse.** Every change to a context can be reverted by the
@@ -271,3 +281,5 @@ tests are written from.
    unreadable the moment it enters unloading.
 5. **Classification is complete.** Every dependency-table change is classified once by
    every affected component; no component is skipped.
+6. **Writes to a context commute.** Two effects writing distinct keys of the same parent
+   can be performed in either order with the same result.

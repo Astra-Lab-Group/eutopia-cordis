@@ -1,0 +1,32 @@
+# Bilingual-pair consistency record for concurrency.md.
+# Keyed by heading POSITION (1-based ordinals), because a translated
+# heading does not share a slug. The trailing comment names the English
+# section, for a reader. Re-record with:
+#   python3 scripts/verify-pairing.py --write
+/1:  # Concurrency
+  en: 03599a1db8928c56
+  zh: b62c4e43599330f2
+/2/2:  # Concurrency › Scope
+  en: ec0320131d7bef68
+  zh: 64e6efb2c82af7a7
+/3/3:  # Concurrency › The model
+  en: 60874d7311e5963e
+  zh: e614a7d39e753942
+/4/4:  # Concurrency › The execution model
+  en: 52312298b0f0a343
+  zh: 49d56c314771e6eb
+/5/5:  # Concurrency › The ownership rule
+  en: c7308acb8c91cdb0
+  zh: 3e5d5511703a4de7
+/6/6:  # Concurrency › Why not a shared mutable table
+  en: daccd573e63b32f5
+  zh: 79bbec340b449053
+/7/7:  # Concurrency › Blocking rules
+  en: 56bd23626c8389cb
+  zh: df780eae9f21c096
+/8/8:  # Concurrency › What a scheduler is not
+  en: 22786ac7da90938e
+  zh: 0e34a5f49a4e871e
+/9/9:  # Concurrency › What this document does not decide
+  en: c09fbc3b9ae31f09
+  zh: 9da92b6fd46b848d

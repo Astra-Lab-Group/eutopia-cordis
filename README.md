@@ -28,11 +28,14 @@ to is in [Composition](docs/composition.md).
 | Document | Type | Answers |
 |:--|:--|:--|
 | [Composition](docs/composition.md) | reference | the context type, the effect primitive, dependency resolution, component lifecycle |
+| [Concurrency](docs/concurrency.md) | reference | what may run concurrently, context ownership, where blocking is permitted |
+| [Authoring](docs/authoring.md) | how-to | write a component: module shape, effect body, dependency declaration |
+| [Testing](docs/testing.md) | how-to | the assertions the contract requires and the failures a suite must reproduce |
 | [Design rationale](docs/design-rationale.md) | explanation | why each rule is what it is, and what it costs |
 
 ## Status
 
-Design. There is no implementation yet; the two documents are the deliverable until
+Design. There is no implementation yet; the documents above are the deliverable until
 the first release. The rules they state are the acceptance criteria for that release.
 
 ## Licence
