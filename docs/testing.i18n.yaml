@@ -1,0 +1,35 @@
+# Bilingual-pair consistency record for testing.md.
+# Keyed by heading POSITION (1-based ordinals), because a translated
+# heading does not share a slug. The trailing comment names the English
+# section, for a reader. Re-record with:
+#   python3 scripts/verify-pairing.py --write
+/1:  # Testing
+  en: 768d4b3dd9b84f42
+  zh: eff4b7c9711c47a2
+/2/2:  # Testing › Scope
+  en: 920a021a93caed05
+  zh: 018774e751ad923b
+/3/3:  # Testing › What a suite must prove
+  en: 52871cf2d4a32c07
+  zh: 8a90df1defa8827e
+/4/4:  # Testing › Testing an effect
+  en: 4f7e4bf2693adfc0
+  zh: 8e84438ed556c845
+/5/5:  # Testing › Testing lifecycle
+  en: 5203fdfc916ed50d
+  zh: 802076e16dbd643f
+/6/6:  # Testing › Testing classification
+  en: 3850f738708bcb58
+  zh: b6ead6dca910613e
+/7/7:  # Testing › Testing commutation
+  en: 666f60c9d94c3467
+  zh: 9f74d630f4f0d89c
+/8/8:  # Testing › Testing refusal
+  en: b856bdf19eda5d54
+  zh: 95e408b86457d464
+/9/9:  # Testing › The failures a suite must reproduce
+  en: 86d27ef9c9c62f56
+  zh: b8141606c24b68bf
+/10/10:  # Testing › What this document does not decide
+  en: 2b12f6370aa1754f
+  zh: 60ee1303294dae6f
