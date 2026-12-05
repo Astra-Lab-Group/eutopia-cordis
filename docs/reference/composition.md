@@ -179,8 +179,12 @@ A component is a running instance made of three parts:
 
 | Precondition | Postcondition |
 |:--|:--|
-| `ctx` belongs to an active component | An effect is performed on the parent: its forward direction starts the child's lifecycle, its inverse sets the child's target to absent and triggers unload |
+| `ctx` belongs to an active component | An effect is performed on the parent, and **the effect's revert function is returned**. Its forward direction starts the child's lifecycle; its inverse sets the child's target to absent and triggers unload |
 | Some declared key is not currently satisfied | The child instance is created in the waiting state; its effect body does not run |
+
+**Calling the returned function unloads the component.** There is no separate unload
+operation: unloading is reverting the effect that loading performed, exactly as withdrawing
+a binding is reverting the effect that providing it performed.
 
 **A consequence: unloading a parent unloads all its children.** The cascade is the direct
 result of instantiation being an effect, not a separately implemented rule.
