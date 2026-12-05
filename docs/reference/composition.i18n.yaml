@@ -4,8 +4,8 @@
 # section, for a reader. Re-record with:
 #   python3 scripts/verify-pairing.py --write
 /1:  # Composition
-  en: b6df7aab5e5c4528
-  zh: 7f24f618dfbc705b
+  en: 7d02afdcd8aac9e9
+  zh: 6ebef7e6983a8433
 /2/2:  # Composition › Scope
   en: 8d8775bc9e41343c
   zh: 5d6f63a622d26283
@@ -19,8 +19,8 @@
   en: 52a0a4b3a23e0808
   zh: 23ac633fc92ad749
 /6/6:  # Composition › Dependencies
-  en: 663a55f064829e98
-  zh: 502ce37341bff5a9
+  en: 542445c67cccabf1
+  zh: 051efe32f9a93a3e
 /7/7:  # Composition › Components
   en: b4ac430581a3885a
   zh: 57dbe7e83ffe78b8

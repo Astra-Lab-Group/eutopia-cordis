@@ -7,9 +7,6 @@ dependency resolves, and what drives a component's lifecycle. This document is t
 criterion an implementation is held to; its basis is in
 [Design rationale](../explanation/design-rationale.md).
 
-This component assumes no application domain. It provides dynamic-composition
-semantics for `eutopia` and its plugins to use.
-
 ## Scope
 
 This document fixes the kernel's structure down to abstract data types and the
@@ -144,9 +141,20 @@ completes.
 
 **The read is checked at expansion time.** `ctx-ref` is a macro. It checks the key against
 the current component's declared dependency set when it expands; reading an undeclared key
-is a compile-time error. When a key is only known at run time, use
-`(ctx-ref/unchecked ctx key)`, which performs no check and whose presence marks a
-deliberate waiver.
+is a compile-time error.
+
+```scheme
+(ctx-ref/unchecked ctx key)
+```
+
+| Precondition | Postcondition |
+|:--|:--|
+| `key` is a string or symbol computed at run time | Returns the binding, with no check against the declared set |
+| `key` is not bound in the committed view | Error, as for `ctx-ref` |
+
+**The unchecked form is the only way to read a key not known before expansion.** Its
+presence at a call site marks a deliberate waiver: a reader sees that the check was
+skipped, and a search for the form lists every such place.
 
 ```scheme
 (ctx-isolate ctx key realm)
