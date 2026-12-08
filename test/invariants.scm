@@ -295,6 +295,46 @@
     (not seen-by-right)))
 
 ;;; ---------------------------------------------------------------------------
+;;; ---------------------------------------------------------------------------
+;;; Invariant 5, as the contract states it — not as the classify helper models it
+;;;
+;;; The assertion below models classification over a declaration list, which is what a
+;;; scheduler reads. The contract's postcondition is about a running instance: a changed
+;;; target *triggers a transition*, and the lifecycle table says what a transition does —
+;;; "Enter loading; run the effect body". This asserts that.
+;;; ---------------------------------------------------------------------------
+
+(check-that "ctx-notify runs the body of an instance whose target became satisfied"
+  (let* ((ctx (root-context))
+         (ran? #f)
+         (provider (component 'p '()
+                    (lambda (c cfg) (ctx-provide c 'token 'live))))
+         (dependent (component 'd '(token)
+                      (lambda (c cfg) (set! ran? #t))))
+         ;; The dependent loads first: its declared key is not satisfied, so it waits and
+         ;; its body does not run.
+         (unload-d (ctx-use ctx dependent '())))
+    (ctx-use ctx provider '())
+    ;; The provider's provision changed the dependency table. Reclassifying the dependent
+    ;; must move it out of waiting, which means running the body the lifecycle table names.
+    (ctx-notify ctx '(token))
+    (and ran?
+         (begin (unload-d) #t))))
+
+(check-that "ctx-notify leaves an already-active instance alone"
+  (let* ((ctx (root-context))
+         (ran-count 0)
+         (provider (component 'p '()
+                    (lambda (c cfg) (ctx-provide c 'token 'live))))
+         (dependent (component 'd '(token)
+                      (lambda (c cfg) (set! ran-count (+ ran-count 1)))))
+         (unload-p (ctx-use ctx provider '()))
+         (unload-d (ctx-use ctx dependent '())))
+    ;; Both are active; a notification about a key neither newly needs changes nothing.
+    (ctx-notify ctx '(token))
+    (and (= ran-count 1)
+         (begin (unload-d) (unload-p) #t))))
+
 ;;; Contract shapes that are not invariants but are stated
 ;;; ---------------------------------------------------------------------------
 
