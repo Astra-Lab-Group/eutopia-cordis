@@ -38,7 +38,6 @@
             instance-inverses
             instance-target
             ctx-realm
-            ctx-parent-slot
             ctx?
             ctx-state
             ctx-table
