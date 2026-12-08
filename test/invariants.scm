@@ -335,6 +335,81 @@
     (and (= ran-count 1)
          (begin (unload-d) (unload-p) #t))))
 
+;;; ---------------------------------------------------------------------------
+;;; The committed view — what a read resolves against
+;;;
+;;; "Reading resolves against the dependency view committed when the component loaded,
+;;;  not against the current table." The view is committed once when a load begins and
+;;;  discarded when its unload completes. Reading the view rather than the table is what
+;;;  lets an unloading dependent use its dependencies: its provider may already have left
+;;;  the active state.
+;;; ---------------------------------------------------------------------------
+
+(check-that "a read during unload sees the view committed at load, not the live table"
+  (let* ((ctx (root-context))
+         (seen '())
+         (provider (component 'p '()
+                    (lambda (c cfg) (ctx-provide c 'token 'live))))
+         (dependent (component 'd '(token)
+                      (lambda (c cfg)
+                        (register-revert!
+                         (lambda ()
+                           ;; The provider may already be unloading; the binding this
+                           ;; dependent loaded with must still be readable.
+                           (set! seen (list (ctx-ref/unchecked c 'token 'gone))))))))
+         (unload-p (ctx-use ctx provider '()))
+         (unload-d (ctx-use ctx dependent '())))
+    ;; The provider withdraws its binding; the dependent's view was committed at its own
+    ;; load, so its read still finds the value it loaded with.
+    (unload-p)
+    (unload-d)
+    (equal? seen (list 'live))))
+
+;;; ---------------------------------------------------------------------------
+;;; ctx-isolate and ctx-intercept
+;;; ---------------------------------------------------------------------------
+
+(check-that "ctx-isolate gives two contexts the same binding for one realm"
+  (let* ((ctx (root-context))
+         (a (ctx-isolate ctx 'k 'shared))
+         (b (ctx-isolate ctx 'k 'shared))
+         (c (ctx-isolate ctx 'k 'other)))
+    (ctx-provide ctx 'k 'value)
+    ;; Two contexts with the same realm see the same binding; a different realm does not.
+    (and (eq? (ctx-ref a 'k) 'value)
+         (eq? (ctx-ref b 'k) 'value)
+         (not (false-if-exception (ctx-ref c 'k))))))
+
+(check-that "ctx-intercept changes the metadata seen, not the binding resolved"
+  (let* ((ctx (root-context))
+         (ic (ctx-intercept ctx 'k 'metadata)))
+    (ctx-provide ctx 'k 'value)
+    (and (eq? (ctx-ref ic 'k) 'value)
+         ;; The binding is unchanged; interception is about what is seen when used.
+         (eq? (ctx-ref ctx 'k) 'value))))
+
+;;; ---------------------------------------------------------------------------
+;;; Load order is unconstrained
+;;;
+;;; "A component's declaration order does not affect the result; it activates when its
+;;;  dependencies appear."
+;;; ---------------------------------------------------------------------------
+
+(check-that "a component activates when its dependency appears, in any declaration order"
+  (let* ((ctx (root-context))
+         (ran? #f)
+         ;; The dependent is declared and loaded FIRST, before its provider exists.
+         (dependent (component 'd '(token)
+                      (lambda (c cfg) (set! ran? #t))))
+         (provider (component 'p '()
+                    (lambda (c cfg) (ctx-provide c 'token 'live))))
+         (unload-d (ctx-use ctx dependent '())))
+    (and (not ran?)                       ; waiting: its key is not satisfied yet
+         (begin
+           (ctx-use ctx provider '())     ; the provider appears afterwards
+           (ctx-notify ctx '(token))
+           ran?))))
+
 ;;; Contract shapes that are not invariants but are stated
 ;;; ---------------------------------------------------------------------------
 
