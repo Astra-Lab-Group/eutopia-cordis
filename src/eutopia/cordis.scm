@@ -223,10 +223,11 @@ that loading performed."
                         (set! instance-inverses (ctx-accumulator instance-ctx))
                         (register-revert!
                          (lambda ()
-                           (set-ctx-table! instance-ctx
-                                           (table-without-all
-                                            (map car (ctx-table instance-ctx))
-                                            (ctx-table instance-ctx)))
+                           ;; The component's own provisions are withdrawn by their own
+                           ;; inverses, which run below; nothing else is touched. A
+                           ;; dependent unloading first still reads what its provider
+                           ;; offered, because the provider has not run its inverses yet
+                           ;; (invariant 4).
                            (for-each (lambda (inv) (inv)) instance-inverses))))
                       (register-revert! (lambda () #t))))
                 (format #f "use ~a" (component-def-name def)))))
