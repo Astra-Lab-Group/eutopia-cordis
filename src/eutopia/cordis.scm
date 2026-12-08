@@ -50,8 +50,8 @@
   (accumulator ctx-accumulator set-ctx-accumulator!)
   (table       ctx-table       set-ctx-table!)
   (parent      ctx-parent-slot)
-  (realm       ctx-realm-slot)
-  (intercepts  ctx-intercepts-slot))
+  (realm       ctx-realm-slot      set-ctx-realm!)
+  (intercepts  ctx-intercepts-slot set-ctx-intercepts!))
 
 (define (root-context)
   "A fresh root context: no state, an empty accumulator, an empty dependency table."
@@ -186,7 +186,7 @@ The unchecked form is the only way to read a key not known before expansion."
 (define (ctx-intercept ctx key metadata)
   "A derived context in which KEY carries METADATA."
   (let ((child (ctx-child ctx)))
-    (set-ctx-intercepts-slot! child (cons (list key metadata)
+    (set-ctx-intercepts! child (cons (list key metadata)
                                           (ctx-intercepts-slot ctx)))
     child))
 
