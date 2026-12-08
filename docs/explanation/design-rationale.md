@@ -15,7 +15,7 @@ does not descend to interface signatures.
 ## This implements a model, not a product
 
 `eutopia-cordis` implements the model formalised in *A Programming Paradigm for
-Spatiotemporal Composability*. That model separates dynamic composition into two
+Spatiotemporal Composability* [1]. That model separates dynamic composition into two
 orthogonal dimensions:
 
 - **Temporal composability**: when a component is removed, its side effects on the
@@ -226,3 +226,11 @@ assumption that it does not happen.
 
 Checks remaining at run time cover two cases only: dynamic keys, and reads whose
 provider's state changes.
+
+## References
+
+[1] Yifan Shi, Wei Zhang, Tianyi Cui. *A Programming Paradigm for Spatiotemporal
+Composability*. arXiv:2608.25512 [cs.PL], 2026. <https://arxiv.org/abs/2608.25512>
+— the paper `eutopia-cordis` implements: revertible effects for temporal composability,
+reactive coeffects for spatial composability, and the context paradigm that mediates both
+through one context type.
