@@ -2,8 +2,8 @@
 
 English | [中文](composition.zh.md)
 
-The contract: what a context is, how an effect is registered and reverted, how a
-dependency resolves, and what drives a component's lifecycle. This document is the
+`eutopia-cordis` 的 contract: what a context is, how an effect is registered and reverted,
+how a dependency resolves, and what drives a component's lifecycle. This document is the
 criterion an implementation is held to; its basis is in
 [Design rationale](../explanation/design-rationale.md).
 
