@@ -37,6 +37,8 @@
             instance-in-flight?
             instance-inverses
             instance-target
+            ctx-realm
+            ctx-parent-slot
             ctx?
             ctx-state
             ctx-table
@@ -77,6 +79,11 @@
   "A derived context whose writes do not reach CTX.
 Deriving does not modify the parent, and discarding a derived context runs no inverse."
   (make-ctx (ctx-state ctx) '() (ctx-table ctx) '() ctx #f '()))
+
+(define (ctx-realm ctx)
+  "The realm CTX was isolated under, or #f.
+The srfi-9 accessor is a macro; this is the procedure form callers outside the module need."
+  (ctx-realm-slot ctx))
 
 (define (ctx-instances ctx)
   "The component instances loaded into CTX, in registration order.
@@ -170,9 +177,39 @@ outer one."
         (thunk)))))
 
 (define (binding-of ctx key)
-  "The binding KEY resolves to in CTX's dependency view, or #f."
-  (or (assq key (ctx-intercepts-slot ctx))
-      (assq key (ctx-table ctx))))
+  "The binding KEY resolves to in CTX's dependency view, or #f.
+A context produced by `ctx-isolate` resolves a key only within its realm: two contexts
+giving the same realm see the same binding, and a context with a different realm sees
+none. Interception does not change which binding a key resolves to, only the metadata
+seen when it is used — so the intercepts are consulted for the value only when no binding
+was installed here."
+  (cond
+   ;; An isolated context resolves a key to the binding its realm names: two contexts
+   ;; with the same realm see the same binding, a different realm sees none. The realm
+   ;; check comes first because a derived context shares its parent's table — without
+   ;; it, every key in the parent would resolve regardless of the realm.
+   ((ctx-realm ctx)
+    (let* ((parent (ctx-parent-slot ctx))
+           (entry (and parent (assoc key (ctx-intercepts-slot parent)))))
+      (cond
+       ;; The realm this context was isolated under names a binding that has since been
+       ;; provided: resolve it through the parent, where the provision landed.
+       ((and entry (eq? (ctx-realm ctx) (second entry)) (third entry))
+        (third entry))
+       ;; The binding was not yet known when the context was isolated — `ctx-isolate`
+       ;; records the realm first and the provision follows — so resolve it now, but only
+       ;; for the realm that was recorded.
+       ((and entry (eq? (ctx-realm ctx) (second entry)))
+        (binding-of parent key))
+       ;; An intercept realm resolves the binding through the parent: interception changes
+       ;; what is seen when the key is used, not which binding it resolves to.
+       ((eq? (ctx-realm ctx) 'intercept)
+        (binding-of parent key))
+       ;; A different realm sees none of these.
+       (else #f))))
+   (else (or (assq key (ctx-table ctx))
+            (let ((parent (ctx-parent-slot ctx)))
+              (and parent (binding-of parent key)))))))
 
 (define (ctx-ref ctx key)
   "The value bound to KEY in CTX's dependency view.
@@ -187,16 +224,34 @@ The unchecked form is the only way to read a key not known before expansion."
     (if b (cadr b) default)))
 
 (define (ctx-isolate ctx key realm)
-  "A derived context in which KEY resolves to the binding identified by REALM."
+  "A derived context in which KEY resolves to the binding identified by REALM.
+Two contexts giving the same REALM for a key see the same binding; without a realm each
+derivation gets a fresh identifier (composition.md §Dependencies).
+The binding is resolved once, here, and recorded under the realm, so a second context
+asking for the same realm finds the same one."
   (let ((child (ctx-child ctx)))
     (set-ctx-realm! child realm)
+    ;; Record which realm this key was isolated under, on the parent, so that a second
+    ;; context asking for the same realm resolves the same key, and a different realm
+    ;; resolves none of them. The binding itself is resolved when it is read: a provision
+    ;; that follows this isolation must still be visible to the realms created before it.
+    (unless (assoc key (ctx-intercepts-slot ctx))
+      (set-ctx-intercepts! ctx (cons (list key realm #f)
+                                     (ctx-intercepts-slot ctx))))
     child))
 
 (define (ctx-intercept ctx key metadata)
-  "A derived context in which KEY carries METADATA."
+  "A derived context in which KEY carries METADATA.
+Interception does not change which binding the key resolves to, only the metadata seen
+when it is used (composition.md §Dependencies). The binding still resolves through the
+parent, so a provision that follows this isolation remains visible here."
   (let ((child (ctx-child ctx)))
-    (set-ctx-intercepts! child (cons (list key metadata)
-                                     (ctx-intercepts-slot ctx)))
+    ;; A realm of `intercept` marks this context as one that resolves through its parent
+    ;; for the intercepted key: the binding is the parent's, the metadata is recorded
+    ;; here.
+    (set-ctx-realm! child 'intercept)
+    (set-ctx-intercepts! child (cons (list key 'intercept metadata)
+                                     (ctx-intercepts-slot child)))
     child))
 
 ;;; ---------------------------------------------------------------------------
@@ -344,6 +399,13 @@ that loading performed."
     ;; provisions sees it (composition.md §Notification).
     (set-ctx-instances! ctx (append (ctx-instances ctx) (list inst)))
     (set-instance-config! inst config)
+    ;; A declared key that is not satisfied puts the instance in the waiting state, and
+    ;; its effect body does not run (composition.md §Components). The target is recorded
+    ;; so the first refresh that finds it unchanged does nothing — the instance waits
+    ;; until a dependency actually appears.
+    (unless (target-satisfied? inst)
+      (set-instance-state! inst state:waiting)
+      (set-instance-target! inst (target-of inst)))
     (ctx-effect ctx
                 (lambda ()
                   (refresh inst)
