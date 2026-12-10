@@ -10,8 +10,8 @@
   en: c2f297a1ab367efe
   zh: ae9a8f04ec6f1982
 /3/3:  # Design rationale › This implements a model, not a product
-  en: bb170ae9d6f48ada
-  zh: 05cfbb1180d40c68
+  en: 58382437edbf3fb5
+  zh: 50e279cb5c0870af
 /4/4:  # Design rationale › An effect is a pair of functions, not a callback
   en: 764d64d09633ba7e
   zh: db84254aef101ef5
@@ -36,3 +36,6 @@
 /11/11:  # Design rationale › Dependency reads are checked at expansion time
   en: fbc4176eabec36fd
   zh: 1593b1501946ee02
+/12/12:  # Design rationale › References
+  en: 987047c6cb9d4832
+  zh: dd043b8e40ac9c21

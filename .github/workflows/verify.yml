@@ -40,8 +40,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Bilingual pairing, and the six invariants
-        run: guix shell -D -f guix.scm -- make check
+      - name: Bilingual pairing
+        run: guix shell -D -f guix.scm -- make pairing
+
+      - name: The six invariants as assertions
+        run: guix shell -D -f guix.scm -- make invariants
 
   site:
     name: site
