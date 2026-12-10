@@ -197,6 +197,58 @@ a binding is reverting the effect that providing it performed.
 **A consequence: unloading a parent unloads all its children.** The cascade is the direct
 result of instantiation being an effect, not a separately implemented rule.
 
+### The effect body
+
+**The kernel calls the body with two arguments: the instance's context and the instance's
+configuration.**
+
+```scheme
+(component 'eutopia-token-meter '() meter-effect-body)
+;; the kernel calls (meter-effect-body instance-ctx config)
+```
+
+| Argument | What it is |
+|:--|:--|
+| context | The instance's derived context. Provision lands in its parent, which is why a dependent reads what its provider offered |
+| config | The row's configuration, as the composition produced it |
+
+**The body registers its effects and returns.** It does not run the component's work: a
+component whose body loops is a component that never becomes active, because the body's
+return is what ends the `loading` state.
+
+**A body that raises leaves the instance in `failed`.** The contract does not retry, and the
+inverse of whatever the body registered before raising still runs.
+
+### What a component provides
+
+**A key is bound to a service: a value a consumer reads through the context, not a module it
+imports.**
+
+```scheme
+;; inside the effect body
+(ctx-provide ctx 'eutopia-token-meter (meter-service meter))
+
+;; a consumer
+((service-ref (ctx-ref ctx 'eutopia-token-meter) 'pressure) session)
+```
+
+**The key names the component, not an operation.** A component publishes one key; what a
+consumer may call is decided by that key's value, and the component states it.
+
+**A service is a keyed set of procedures.** A consumer asks for an operation by name, and an
+operation the service does not carry is an error at the call site rather than a `#f` the
+caller discovers later.
+
+**Why the key is not the module.** A module is loadable; a service is readable. A consumer
+that imported the module would hold the implementation, so two modules providing the same
+key could not be swapped without the consumer changing. Reading through the context is what
+makes a component replaceable while a consumer keeps running.
+
+**A component's state lives in its effect, not in its module.** A module-level variable is
+shared by every instance of that module, so two loads in two contexts would share it and the
+second would not be a second instance. State created inside the body belongs to that
+instance and dies with it.
+
 **A component's identity** is allocated at creation and not reused within one instance. A
 component reinstantiated after a revert receives a new identity.
 
