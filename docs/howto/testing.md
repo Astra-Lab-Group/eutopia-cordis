@@ -17,12 +17,22 @@ Six invariants from [Composition](../reference/composition.md), each with an ass
 
 | Invariant | Assertion |
 |:--|:--|
-| No effect lacks an inverse | After unload, the context's dependency table equals the pre-load one |
-| Inverses compose in reverse | Two registered effects run their inverses in the opposite order |
-| Each instance has its own accumulator | Unloading one of two siblings leaves the other's state intact |
-| Unload stops provision first | A dependent's inverse can read the key; a fresh component cannot |
-| Classification is complete | Every component declaring a changed key is reclassified exactly once |
-| Writes commute | Two writes to distinct keys produce the same table in either order |
+| No effect lacks an inverse | `an effect's revert withdraws the binding it provided` |
+| Inverses compose in reverse | `two registered inverses run in reverse registration order` |
+| Each instance has its own accumulator | `unloading one instance leaves its sibling loaded` |
+| Unload stops provision first | `a provider's own binding is unreadable from its first inverse` |
+| Classification is complete | `every declarer of a changed key is notified` |
+| Writes commute | `two writes to distinct keys read back the same in either order` |
+
+Four more clauses the suite carries, because the contract states them and an assertion is
+the only way to hold an implementation to them:
+
+| Clause | Assertion |
+|:--|:--|
+| A read resolves against the view committed at load | `a read during unload sees the view committed at load, not the live table` |
+| A realm narrows what a context may resolve | `ctx-isolate gives two contexts the same binding for one realm` |
+| Interception changes the metadata seen, not the binding | `ctx-intercept changes the metadata seen, not the binding resolved` |
+| Load order is unconstrained | `a component activates when its dependency appears, in any declaration order` |
 
 **A suite that passes without the sixth is not testing this contract.** It is the one an
 implementation that mutates a shared table cannot pass.
@@ -32,14 +42,14 @@ implementation that mutates a shared table cannot pass.
 ```scheme
 (test-group "an effect reverts"
   (let* ((ctx (root-context))
-         (before (observable ctx))
+         (before (ctx-observable ctx))
          (revert (ctx-effect ctx
                              (lambda ()
                                (ctx-provide ctx 'x 1))
                              "provide-x")))
     (test-assert "key is present while loaded" (ctx-ref ctx 'x))
     (revert)
-    (test-equal "table restored" before (observable ctx))))
+    (test-equal "table restored" before (ctx-observable ctx))))
 ```
 
 `ctx-provide` returns the revert function that withdraws the binding; `ctx-effect` returns

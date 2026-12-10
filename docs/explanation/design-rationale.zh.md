@@ -13,7 +13,7 @@
 ## 我们实现的是一个模型，不是一个产品
 
 `eutopia-cordis` 实现的是 *A Programming Paradigm for Spatiotemporal
-Composability* 所形式化的模型。这个模型把动态组合拆成两个正交维度：
+Composability* [1] 所形式化的模型。这个模型把动态组合拆成两个正交维度：
 
 - **时间可组合性**：组件被移除时，它对共享环境的副作用可以被完全撤销
 - **空间可组合性**：组件声明它依赖什么，系统在依赖到来与离开时自动激活与失活
@@ -193,3 +193,11 @@ Composability* 所形式化的模型。这个模型把动态组合拆成两个�
 
 保留在运行期的检查只覆盖两种情况：动态键，以及一个键被提供但提供者已退出活动
 状态。
+
+## 参考文献
+
+[1] Yifan Shi, Wei Zhang, Tianyi Cui. *A Programming Paradigm for Spatiotemporal
+Composability*. arXiv:2608.25512 [cs.PL], 2026. <https://arxiv.org/abs/2608.25512>
+—— `eutopia-cordis` 所实现的那篇论文：用可逆 effect 处理时间可组合性、
+用响应式 coeffect 处理空间可组合性、以及把两者都经由单一 context 类型调解的
+context 范式。

@@ -2,8 +2,8 @@
 
 English | [中文](concurrency.zh.md)
 
-What may run concurrently, what the kernel guarantees about it, and what a component
-author must do to stay inside that guarantee.
+What may run concurrently in `eutopia-cordis`, what the kernel guarantees about it, and
+what a component author must do to stay inside that guarantee.
 
 ## Scope
 
