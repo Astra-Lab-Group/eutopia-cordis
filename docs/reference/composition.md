@@ -2,8 +2,8 @@
 
 English | [中文](composition.zh.md)
 
-The contract: what a context is, how an effect is registered and reverted, how a
-dependency resolves, and what drives a component's lifecycle. This document is the
+`eutopia-cordis` 的 contract: what a context is, how an effect is registered and reverted,
+how a dependency resolves, and what drives a component's lifecycle. This document is the
 criterion an implementation is held to; its basis is in
 [Design rationale](../explanation/design-rationale.md).
 
@@ -196,6 +196,32 @@ a binding is reverting the effect that providing it performed.
 
 **A consequence: unloading a parent unloads all its children.** The cascade is the direct
 result of instantiation being an effect, not a separately implemented rule.
+
+### The effect body
+
+**The kernel calls the body with two arguments: the instance's context and the instance's
+configuration.**
+
+```scheme
+(component 'eutopia-token-meter '() meter-effect-body)
+;; the kernel calls (meter-effect-body instance-ctx config)
+```
+
+| Argument | What it is |
+|:--|:--|
+| context | The instance's derived context. Provision lands in its parent, which is why a dependent reads what its provider offered |
+| config | The instance's configuration, as the caller supplied it to `ctx-use` |
+
+**The body registers its effects and returns.** It does not run the component's work: a
+component whose body loops is a component that never becomes active, because the body's
+return is what ends the `loading` state.
+
+**A body that raises leaves the instance in `failed`.** The contract does not retry, and the
+inverse of whatever the body registered before raising still runs.
+
+**What the body does with its arguments is not the kernel's concern.** The kernel supplies a
+context and a value; how a component organises what it provides, and what a consumer may
+expect to find there, belongs to the contracts written above the kernel.
 
 **A component's identity** is allocated at creation and not reused within one instance. A
 component reinstantiated after a revert receives a new identity.

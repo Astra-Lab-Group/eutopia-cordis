@@ -4,7 +4,7 @@
 # section, for a reader. Re-record with:
 #   python3 scripts/verify-pairing.py --write
 /1:  # Composition
-  en: 7d02afdcd8aac9e9
+  en: d0de716c4609a78c
   zh: 6ebef7e6983a8433
 /2/2:  # Composition › Scope
   en: 8d8775bc9e41343c
@@ -22,8 +22,11 @@
   en: 542445c67cccabf1
   zh: 051efe32f9a93a3e
 /7/7:  # Composition › Components
-  en: b4ac430581a3885a
-  zh: 57dbe7e83ffe78b8
+  en: e70e5ab0a61dcecb
+  zh: 6c96a32312ef12ea
+/7/8/8:  # Composition › Components › The effect body
+  en: c83042e51bfe8635
+  zh: 49d29076735241b6
 /8/8:  # Composition › Lifecycle
   en: 9b32d2bd04096f14
   zh: 35c62701a15d0959
