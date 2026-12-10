@@ -1,23 +1,24 @@
 name: verify
 
-# Two platforms run this file, and they take different routes into the same environment:
-#
-#   GitHub  — ubuntu-latest starts the executor image; the job runs inside it.
-#   Forgejo — the runner already runs the executor image, and `runs-on` selects its label.
+# One file, two platforms. GitHub starts the executor image as the job's `container:`;
+# Forgejo's own runner already is one, so it takes no container. The step list is identical
+# on both — one platform passing must mean the other would — and only `runs-on` and
+# `container:` differ, which is what the matrix varies.
 #
 # Nothing here calls apt, pip or npm. A missing tool is added to `guix.scm`, which is the
 # same file a contributor uses, and everything runs through `make`.
+#
+# The two gates are separate steps so a failure says which one it is: the documents are
+# consistent, or the implementation satisfies them.
 
 on:
-  pull_request:
   push:
-    branches: [master]
+    branches: [master, development]
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: verify-${{ github.ref }}
@@ -28,6 +29,9 @@ jobs:
     name: check
     runs-on: ${{ matrix.runner }}
     container: ${{ matrix.container }}
+    # guix-daemon's build sandbox calls clone(2); the default seccomp profile blocks the
+    # namespaces it needs. Forgejo's runner passes nothing here.
+    options: ${{ matrix.options }}
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -35,50 +39,55 @@ jobs:
         include:
           - runner: ubuntu-latest
             container: ghcr.io/zhen-linhuo/reproducible-executors/executor-guixsd:latest
+            options: --privileged
           - runner: reproducible-guixsd
             container: ""
+            options: ""
     steps:
+      # The executor image's tools live in the Guix system profile, not /usr/bin, and its CA
+      # bundle is not where TLS clients look by default. Both must be in place before
+      # checkout, because checkout resolves the Guix git.
+      - name: put the system profile on PATH
+        run: echo "/run/current-system/profile/bin" >> "$GITHUB_PATH"
+
+      - name: TLS trust and workspace ownership
+        run: |
+          {
+            echo "SSL_CERT_FILE=/run/current-system/profile/etc/ssl/certs/ca-certificates.crt"
+            echo "SSL_CERT_DIR=/run/current-system/profile/etc/ssl/certs"
+            echo "CURL_CA_BUNDLE=/run/current-system/profile/etc/ssl/certs/ca-certificates.crt"
+            echo "GIT_SSL_CAINFO=/run/current-system/profile/etc/ssl/certs/ca-certificates.crt"
+            echo "GIT_CONFIG_COUNT=1"
+            echo "GIT_CONFIG_KEY_0=safe.directory"
+            echo "GIT_CONFIG_VALUE_0=*"
+          } >> "$GITHUB_ENV"
+
       - uses: actions/checkout@v4
 
-      - name: Bilingual pairing
+      # A runner starts this container with `--entrypoint tail`, so the OS never boots and
+      # no daemon is running. `guix --version` still answers (it is local); anything that
+      # builds fails with `failed to connect to /var/guix/daemon-socket/socket`.
+      - name: start guix-daemon
+        run: |
+          /run/current-system/profile/bin/guix-daemon \
+            --build-users-group=guixbuild \
+            --substitute-urls="https://bordeaux.guix.gnu.org https://ci.guix.gnu.org" \
+            </dev/null >/var/log/guix-daemon.log 2>&1 &
+          for ((i=0; i<60; i++)); do
+            [ -S /var/guix/daemon-socket/socket ] && break
+            sleep 1
+          done
+          guix describe >/dev/null
+
+      - name: import the substitute signing keys
+        run: |
+          for key in /run/current-system/profile/share/guix/*.pub /gnu/store/*-guix-*/share/guix/*.pub; do
+            [ -f "$key" ] || continue
+            guix archive --authorize < "$key" || true
+          done
+
+      - name: Pairing, contract, links and privacy
         run: guix shell -D -f guix.scm -- make pairing
 
-      - name: The six invariants as assertions
+      - name: The contracts as assertions
         run: guix shell -D -f guix.scm -- make invariants
-
-  site:
-    name: site
-    runs-on: ${{ matrix.runner }}
-    container: ${{ matrix.container }}
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - runner: ubuntu-latest
-            container: ghcr.io/zhen-linhuo/reproducible-executors/executor-guixsd:latest
-          - runner: reproducible-guixsd
-            container: ""
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Build in strict mode
-        run: guix shell -D -f guix.scm -- make site
-
-      - uses: actions/upload-pages-artifact@v3
-        if: github.ref == 'refs/heads/master'
-        with:
-          path: site
-
-  deploy:
-    name: deploy
-    if: github.ref == 'refs/heads/master'
-    needs: site
-    runs-on: ubuntu-latest
-    container: ghcr.io/zhen-linhuo/reproducible-executors/executor-guixsd:latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
