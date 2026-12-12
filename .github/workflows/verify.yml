@@ -1,9 +1,13 @@
 name: verify
 
-# One file, two platforms. GitHub starts the executor image as the job's `container:`;
-# Forgejo's own runner already is one, so it takes no container. The step list is identical
-# on both — one platform passing must mean the other would — and only `runs-on` and
-# `container:` differ, which is what the matrix varies.
+# One file, two platforms. GitHub's hosted runners are fixed images, so the executor
+# image is this job's `container:` on top of ubuntu-latest; Forgejo's runner already is
+# that image, so its leg names no container of its own.
+#
+# The matrix carries one entry, and which entry that is follows the server running the
+# workflow — so a platform never sees a leg it has no runner for. The two values that
+# differ are the runner label and the container; an empty `container.image` means the
+# runner's own label decides, which is how a job runs without a container at all.
 #
 # Nothing here calls apt, pip or npm. A missing tool is added to `guix.scm`, which is the
 # same file a contributor uses, and everything runs through `make`.
@@ -28,21 +32,21 @@ jobs:
   check:
     name: check
     runs-on: ${{ matrix.runner }}
-    container: ${{ matrix.container }}
     # guix-daemon's build sandbox calls clone(2); the default seccomp profile blocks the
     # namespaces it needs. Forgejo's runner passes nothing here.
-    options: ${{ matrix.options }}
+    container:
+      image: ${{ matrix.container }}
+      options: ${{ matrix.options }}
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         include:
-          - runner: ubuntu-latest
-            container: ghcr.io/zhen-linhuo/reproducible-executors/executor-guixsd:latest
-            options: --privileged
-          - runner: reproducible-guixsd
-            container: ""
-            options: ""
+          # GitHub takes the executor image as a container; Forgejo's runner already is
+          # one, so its image is empty and act_runner falls back to the label's image.
+          - runner: ${{ github.server_url == 'https://github.com' && 'ubuntu-latest' || 'reproducible-guixsd' }}
+            container: ${{ github.server_url == 'https://github.com' && 'ghcr.io/zhen-linhuo/reproducible-executors/executor-guixsd:latest' || '' }}
+            options: ${{ github.server_url == 'https://github.com' && '--privileged' || '' }}
     steps:
       # The executor image's tools live in the Guix system profile, not /usr/bin, and its CA
       # bundle is not where TLS clients look by default. Both must be in place before
