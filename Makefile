@@ -3,7 +3,7 @@
 # Nothing here installs anything. The toolchain arrives from `guix shell -D -f guix.scm`,
 # which is the same set on a contributor's machine and inside the CI executor image.
 
-SHELL := /bin/bash
+SHELL := bash
 
 .PHONY: check pairing invariants site clean
 
