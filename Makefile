@@ -5,10 +5,12 @@
 
 SHELL := bash
 
-.PHONY: check pairing invariants site clean
+.PHONY: check pairing invariants site clean test docs
 
 # Everything a change must satisfy before it can land.
-check: pairing invariants
+check: docs test
+docs: pairing
+test: invariants
 
 # Every bilingual pair was edited together.
 pairing:
