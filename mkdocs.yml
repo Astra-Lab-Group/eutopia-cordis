@@ -1,6 +1,7 @@
 site_name: eutopia-cordis
 site_description: The composition kernel for Eutopia — revertible effects, reactive dependencies
 site_url: https://astra-lab-group.github.io/eutopia-cordis/
+repo_url: https://github.com/Astra-Lab-Group/eutopia-cordis
 docs_dir: docs
 
 theme:
